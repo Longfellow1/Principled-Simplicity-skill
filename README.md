@@ -6,6 +6,8 @@
 
 **Fix the layer, not the case.**
 
+反复失败值得重新排查。先查这些失败是否发生在同一个条件下，再决定修一个入口，还是修它们共用的机制。
+
 来自真实 AI / Agent 工程实践的机制层修复 Skill，适用于AI Agent runtime/harness的开发修复。
 
 这是一个 Agent Skill（[`SKILL.md`](SKILL.md)）：把反复出现的失败追溯到根因，并定位真正应该承接修复的那一层。可用于 Claude Code、Codex 或其他支持 Skill / 系统指令注入的 Agent 工作流；安装命令：`npx skills add Longfellow1/Principled-Simplicity-skill --skill deep-fix`。
@@ -66,7 +68,7 @@ AI 系统最容易进入一种看似高效、实际原地打转的状态：
 4. 上次修复是否让别的地方变差？
 ```
 
-如果同类错误已经反复出现、判断逻辑开始扩散，问题就不再是某句话没覆盖，而更可能是 **Routing / System Boundary** 层缺少正确机制。
+如果多条入口的记录都指向同一转换器，且能排除其他原因，才有依据修复共享机制。以下路径是可选方案，需由证据决定。
 
 更合理的方向会变成：
 
@@ -84,7 +86,7 @@ Verifier
 
 目标不是让这一句话通过，而是让**同一类表达变化不再击穿系统**。
 
-→ [完整示例：Architecture Whack-a-Mole](examples/architecture-whack-a-mole.md)
+→ [完整示例：Architecture Whack-a-Mole](examples/architecture-whack-a-mole.md) · [相似症状，不同原因](examples/distinct-causes.md) · [历史评测](EVALUATION.md)
 
 ---
 
@@ -105,7 +107,7 @@ case → pattern → mechanism → reusable skill/module → evaluation loop
 | 同类问题反复出现 | 找 pattern |
 | 同一逻辑散落多处 | 检查系统边界 |
 | 改了只能“感觉更好” | 先补 eval |
-| 连续多次修复失败 | 强制架构审查 |
+| 连续三次修复失败 | 审查修复范围，验证是否存在共因 |
 
 **过早抽象本身也是反模式。**
 

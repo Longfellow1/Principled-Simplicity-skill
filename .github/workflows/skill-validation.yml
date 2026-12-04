@@ -10,16 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install YAML parser
+        run: python3 -m pip install PyYAML
       - name: Validate skill structure and links
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
+          import yaml
           skill = Path('SKILL.md').read_text(encoding='utf-8')
           match = re.match(r'^---\s*\n(.*?)\n---\s*\n', skill, re.S)
           assert match, 'SKILL.md requires YAML frontmatter'
           meta = match.group(1)
+          parsed = yaml.safe_load(meta)
+          assert isinstance(parsed, dict) and parsed.get('name') == 'deep-fix'
+          assert isinstance(parsed.get('description'), str) and parsed['description'].strip()
           assert re.search(r'^name:\s*deep-fix\s*$', meta, re.M), 'Unexpected skill name'
           assert re.search(r'^description:\s*\S', meta, re.M), 'Skill description required'
           for fname in ('README.md', 'README.en.md'):
