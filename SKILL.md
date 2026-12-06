@@ -1,13 +1,14 @@
 ---
 name: deep-fix
-description: Use this skill when facing badcases, repeated patches, prompt bloat, duplicated logic, routing failures, or architecture review. 当遇到 badcase、重复补丁、Prompt 膨胀、规则堆叠、路由失败、架构评审时使用。Trigger on: "how do I fix this case", "the prompt keeps getting longer", "we keep patching the same thing", "this agent keeps choosing the wrong tool", "should this be a rule or a model call", "is this worth abstracting", "our system is full of if/else" — 以及「这个 case 怎么修」「prompt 越来越长」「老是在打补丁」「这应该是规则还是模型判断」「值不值得抽象」「代码/流程越来越乱」。These are signals of a missing abstraction — not just a missing fix.
+description: >
+  Use this skill when facing badcases, repeated patches, prompt bloat, duplicated logic, routing failures, or architecture review. 当遇到 badcase、重复补丁、Prompt 膨胀、规则堆叠、路由失败、架构评审时使用。Trigger on: "how do I fix this case", "the prompt keeps getting longer", "we keep patching the same thing", "this agent keeps choosing the wrong tool", "should this be a rule or a model call", "is this worth abstracting", "our system is full of if/else" — 以及「这个 case 怎么修」「prompt 越来越长」「老是在打补丁」「这应该是规则还是模型判断」「值不值得抽象」「代码/流程越来越乱」。
 ---
 
 # Deep Fix
 
 机制层修复，*quick fix* 的对立面。不是更快修一个 case，而是用最简洁、最精准、最可复用的机制解决**一类**问题。
 
-**核心前提：** 一个或几个看似孤立的问题，几乎从不真正孤立。它们是信号——指向缺失的抽象、误用的能力、或已堆积的补丁债。
+从具体失败提出共因假设，用证据决定修一个点还是改共享机制。
 
 ```
 case → pattern → mechanism → reusable skill/module → evaluation loop
@@ -20,44 +21,26 @@ case → pattern → mechanism → reusable skill/module → evaluation loop
 
 ## Step 0 — 先收集证据，再开口
 
-**在提任何建议之前**，先问这 4 个问题。没有答案就问，不要跳过。
+先从现有材料回答四问：
 
-```
-Q1. 这个问题在同一个地方出现过几次了？
-    （1 次 / 2–3 次 / 4 次以上）
+1. 问题出现过几次、在哪些场景？
+2. 处理逻辑分布在哪些入口或模块？
+3. 如何客观判断修复成功？
+4. 上次修改是否影响其他行为？
 
-Q2. 处理它的逻辑分散在几个地方？
-    （一处 / 2–3 处 / 更多）
+先查用户原话、实际回执、调用入口和已有修复记录。从同一任务的最后一个成功步骤追到第一个异常。对升级、异步或跨进程问题，核对本次任务实际用到的版本、配置或产物。缺观测点时标明推断和未知。
 
-Q3. 有没有办法客观判断「修好了」？
-    （有测试/eval/指标 / 只能主观看 / 完全没有）
+相似现象先分别解释。要合并为一类，指出共同失效的条件，以及哪条观察可以排除竞争解释。重复次数只决定排查优先级。若不同原因需要不同处置，分别修复；若证据只支持单点问题，局部修复即可。选择一个原失败样例和一个不应被改变的邻近样例验证。
 
-Q4. 上次修这里之后，有没有让别的地方变差？
-    （没有 / 不确定 / 有）
-```
-
-**答案解读：**
-
-| 模式 | 信号 | 行动 |
-|---|---|---|
-| Q1=1次，Q4=没有 | 孤立 case | 可以 case fix，但先命名风险 |
-| Q1≥3次 或 Q2≥3处 | 补丁扩散 | 必须升维，不能再打补丁 |
-| Q3=只能主观看 | eval 缺失 | 先建评测，再改算法 |
-| Q4=有 | 系统边界问题 | 加载 `references/procedure.md` |
-
-> 有代码库的用户可以运行 `references/deep-fix-scan.py [path]` 补充量化证据。脚本只输出观测事实，不做判断——判断是 Claude 的事。
+> 有代码库的用户可以运行 `references/deep-fix-scan.py [path]` 补充量化证据。脚本只输出观测事实，不做判断——判断由使用本技能的 Agent 完成。
 
 ---
 
 ## Step 0.5 — 定位门控
 
-如果问题涉及以下任何一项，**停止设计机制，先问清楚**：
+先从现有需求和使用记录确定成功条件。没有能判定成败的判据时，先做能区分解释的最小可观测 eval，再改算法、规则或机制；不要把“感觉更好”当作成功。只有不同取舍会改变修法且无法从材料确定时，才请用户决定。缺运行证据时，先做能区分解释的最小检查。
 
-- 产品定位未定（「哪种用法才是正确用法」没有答案）
-- 价值标准缺失（「什么叫做好了」没有客观标准）
-- 没有 eval 真值（改来改去靠主观印象）
-
-遇到上述情况：问 2–3 个定位问题，**等用户回答后再继续**。在定位未定的前提下输出完整方案，是把架构债务换了个形式继续藏。
+涉及安全或权限边界时，先核对各入口是否执行同一授权语义和同一拒绝路径。证据不足、身份/权限不明确或校验失败时，保持 fail-closed：拒绝或要求明确授权，不以“先放行再补救”换取局部通过。这个约束不因抽象层级改变。
 
 ---
 
@@ -85,13 +68,7 @@ Q4. 上次修这里之后，有没有让别的地方变差？
 
 ### STOP 信号
 
-看到以下任何信号，立即停下，回到 Step 0：
-
-- 已为同一个问题提过 2 条以上规则或修复
-- 同一个模块出现在两个不同 case 的失败路径里
-- 用户说过「上次也改过这里」
-- 提出的解法里包含关键词列表或 if/else 意图分支
-- **3 次修复失败 → 强制架构审查**（加载 `references/procedure.md`）
+同处三次修复失败，或规则开始堆叠时，进行架构审查：回看上次修复实际覆盖的入口和漏掉的条件。存在共享机制证据时再加载 `references/procedure.md`。
 
 ---
 
@@ -118,15 +95,9 @@ migration path  → 存量补丁系统的渐进迁移路径
 **对话模式**（默认）：
 
 ```
-根因：[1–2 句，直接说清楚是什么层的问题]
-
-选项：
-  A. [方向] — [代价]
-  B. [方向] — [代价]
-
-我倾向 [X]，原因是 [一句话]。但这取决于 [关键问题]。
-
-需要你回答：[1–2 个问题，停，等回答]
+已确认的失败点与依据；仍可能的解释及区分办法。
+选择的修复范围与原因。已获执行授权时继续修复，并报告原入口复测和邻近行为。
+仅在确需用户决定时给出具体取舍。
 ```
 
 **文档模式**（用户要完整方案时）：

@@ -6,6 +6,8 @@
 
 **Fix the layer, not the case.**
 
+Recurring failures merit another investigation. Check whether they share a failure condition before choosing a local or shared fix.
+
 A mechanism-level architecture repair skill distilled from real AI / Agent engineering practice, designed for developing and repairing AI-agent runtimes and harnesses.
 
 It is an agent skill ([`SKILL.md`](SKILL.md)) that traces recurring failures to their root cause and the layer that should own the fix. It can be used with Claude Code, Codex, or other agent workflows that support reusable skills or system-instruction injection. Install: `npx skills add Longfellow1/Principled-Simplicity-skill --skill deep-fix`.
@@ -66,7 +68,7 @@ It asks four questions first:
 4. Did the previous fix make anything else worse?
 ```
 
-If the failure repeats and the decision logic is spreading, this is no longer about one missing phrase. It is likely a **Routing / System Boundary** problem.
+If traces from multiple entry points identify the same converter and rule out alternatives, a shared fix is supported. The path below is an option to verify, not a default.
 
 A stronger path becomes:
 
@@ -84,7 +86,7 @@ positive + negative + boundary regression set
 
 The goal is not to make one sentence pass. The goal is to make **the entire class of paraphrases stop breaking the system**.
 
-→ [Full example: Architecture Whack-a-Mole](examples/architecture-whack-a-mole.md)
+→ [Full example: Architecture Whack-a-Mole](examples/architecture-whack-a-mole.md) · [Similar symptoms, different causes](examples/distinct-causes.md) · [Historical evaluation](EVALUATION.md)
 
 ---
 
@@ -104,7 +106,7 @@ Not every bug should become architecture.
 | Similar failures keep returning | Look for the pattern |
 | The same logic exists in multiple places | Inspect system boundaries |
 | Changes only “feel better” | Build the eval first |
-| Repeated fixes keep failing | Force an architecture review |
+| Three fixes fail | Review the repair scope and investigate shared causes |
 
 **Premature abstraction is also an anti-pattern.**
 
