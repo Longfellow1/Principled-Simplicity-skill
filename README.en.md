@@ -6,7 +6,7 @@
 
 **Fix the layer, not the case.**
 
-Recurring failures merit another investigation. Check whether they share a failure condition before choosing a local or shared fix.
+When an agent keeps failing the same way and the prompt keeps growing, use it to find the root cause and the layer that should own the fix. It checks whether the failures share a condition before choosing a local or shared fix.
 
 A mechanism-level architecture repair skill distilled from real AI / Agent engineering practice, designed for developing and repairing AI-agent runtimes and harnesses.
 
@@ -14,7 +14,7 @@ It is an agent skill ([`SKILL.md`](SKILL.md)) that traces recurring failures to 
 
 It does not rush to answer “how do I patch this badcase?” It asks a harder question first: **why does this problem keep returning, and which layer should actually own the fix?**
 
-[中文](README.md) · [SKILL.md](SKILL.md) · [Examples](examples/) · [References](references/)
+[中文](README.md) · [SKILL.md](SKILL.md) · [Examples](examples/) · [References](references/) · [Evaluation](EVALUATION.md)
 
 ---
 
@@ -164,6 +164,19 @@ The goal is not “the highest abstraction.” The goal is to **put complexity i
 
 ---
 
+## How it differs from general debugging skills
+
+| | General debugging skills (e.g. systematic-debugging) | Principled Simplicity · deep-fix |
+|---|---|---|
+| Target | A single bug | A recurring class of failures |
+| Question answered | How do I fix this bug? | Fix one entry point, or the mechanism they share? |
+| Scope | Code execution path | Ownership between prompt, routing, context, state and evaluation |
+| Output | Diagnosis and fix | Failed layer, owning layer, regression plan |
+
+They work together: use general debugging for a single bug, and deep-fix when the same kind of failure returns a second or third time.
+
+---
+
 ## When not to use it
 
 - a genuine one-off edge case
@@ -214,6 +227,7 @@ Principled-Simplicity-skill/
 │   └── deep-fix-scan.py
 └── examples/
     ├── architecture-whack-a-mole.md
+    ├── distinct-causes.md
     └── eval-blindspot.md
 ```
 
@@ -246,4 +260,4 @@ If the problem is still upstream — “should this demand be built at all?” �
 
 ---
 
-More from the author: [KeyPulse](https://github.com/Longfellow1/keypulse) (local memory layer for AI agents over MCP) · [CorpusFlow](https://github.com/Longfellow1/CorpusFlow) (corpus workbench for LLM fine-tuning and eval data)
+More from the author: [Penpal](https://github.com/Longfellow1/penpal) (the local memory all your AIs share, served over MCP to Claude Code, Codex and Cursor) · [CorpusFlow](https://github.com/Longfellow1/CorpusFlow) (corpus workbench for LLM fine-tuning and eval data)

@@ -6,7 +6,9 @@
 
 **Fix the layer, not the case.**
 
-反复失败值得重新排查。先查这些失败是否发生在同一个条件下，再决定修一个入口，还是修它们共用的机制。
+Agent 反复犯同一类错、Prompt 越补越长时，用它找到根因和真正该改的那一层。它先查这些失败是否发生在同一个条件下，再决定修一个入口，还是修它们共用的机制。
+
+> **English:** A Claude Code / Codex agent skill for root-cause debugging of AI agent systems. It traces recurring failures such as prompt bloat, wrong tool selection and repeated patches to the layer that should own the fix. [Full English README](README.en.md)
 
 来自真实 AI / Agent 工程实践的机制层修复 Skill，适用于AI Agent runtime/harness的开发修复。
 
@@ -14,7 +16,7 @@
 
 核心回答的问题是：**这个问题为什么反复出现，真正应该在哪一层解决？**
 
-[English](README.en.md) · [SKILL.md](SKILL.md) · [Examples](examples/) · [References](references/)
+[English](README.en.md) · [SKILL.md](SKILL.md) · [Examples](examples/) · [References](references/) · [Evaluation](EVALUATION.md)
 
 ---
 
@@ -165,6 +167,19 @@ migration path
 
 ---
 
+## 和通用调试 Skill 的区别
+
+| | 通用调试 Skill（如 systematic-debugging） | 大道至简 · deep-fix |
+|---|---|---|
+| 处理对象 | 单个 bug | 反复出现的一类失败 |
+| 回答的问题 | 这个 bug 怎么修 | 修一个入口，还是修它们共用的机制 |
+| 关注范围 | 代码执行路径 | Prompt、路由、上下文、状态和评测之间的职责边界 |
+| 输出 | 定位与修复 | 失败层级、修复层级、回归验证方案 |
+
+两者可以配合：单个 bug 用通用调试，同类问题第二次、第三次出现时再用 deep-fix。
+
+---
+
 ## 什么时候不要用
 
 - 真正的一次性 edge case
@@ -215,6 +230,7 @@ Principled-Simplicity-skill/
 │   └── deep-fix-scan.py
 └── examples/
     ├── architecture-whack-a-mole.md
+    ├── distinct-causes.md
     └── eval-blindspot.md
 ```
 
@@ -247,4 +263,4 @@ Principled-Simplicity-skill/
 
 ---
 
-作者的其他项目：[KeyPulse](https://github.com/Longfellow1/keypulse)（面向 AI Agent 的本地记忆层，经 MCP 提供）· [CorpusFlow](https://github.com/Longfellow1/CorpusFlow)（面向 LLM 微调 / 评测数据的语料工作台）
+作者的其他项目：[Penpal](https://github.com/Longfellow1/penpal)（所有 AI 共用的本地记忆层，经 MCP 提供给 Claude Code、Codex 和 Cursor）· [CorpusFlow](https://github.com/Longfellow1/CorpusFlow)（面向 LLM 微调 / 评测数据的语料工作台）
